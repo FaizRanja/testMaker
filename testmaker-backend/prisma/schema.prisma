@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// === ENUMS ===
+enum Role {
+  ADMIN
+  INSTITUTE
+  STUDENT
+  SALES
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+enum QuestionType {
+  MCQ
+  SHORT
+  LONG
+}
+
+enum Board {
+  LAHORE
+  FAISALABAD
+  MULTAN
+  GUJRANWALA
+  SARGODHA
+  DGKHAN
+  BAHAWALPUR
+  FEDERAL
+  NSP
+  EVS
+  FAS
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum PaperType {
+  AUTO
+  MANUAL
+  CHAPTERWISE
+}
+
+enum Lang {
+  URDU
+  ENGLISH
+  BOTH
+}
+
+// === MODELS ===
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String?
+  role      Role     @default(INSTITUTE)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  subscription      Subscription?
+  papers            Paper[]
+  onlineTestResults OnlineTestResult[]
+}
+
+model Subscription {
+  id             Int           @id @default(autoincrement())
+  userId         Int           @unique
+  planName       String
+  allowedClasses Json          // ["9","10"] array
+  amount         Int
+  startDate      DateTime      @default(now())
+  expiryDate     DateTime
+  isActive       Boolean       @default(false)
+  paymentMethod  String?       // "JazzCash", "Easypaisa", "Bank"
+  paymentProof   String?       // image URL
+  paymentStatus  PaymentStatus @default(PENDING)
+  confirmedBy    Int?          // admin userId who confirmed
+  createdAt      DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Question {
+  id                       Int          @id @default(autoincrement())
+  textUrdu                 String?      @db.Text
+  textEnglish              String?      @db.Text
+  textArabic               String?      @db.Text
+  arabicUrduTranslation    String?      @db.Text
+  arabicEnglishTranslation String?      @db.Text
+  answerUrdu               String?      @db.Text
+  answerEnglish            String?      @db.Text
+  type                     QuestionType
+  section                  String?
+  subject                  String
+  className                String
+  chapter                  Int
+  chapterName              String?
+  board                    Board?
+  marks                    Int          @default(1)
+  difficulty               Difficulty   @default(MEDIUM)
+  isExercise               Boolean      @default(true)
+  questionNo               Int?
+  verified                 Boolean      @default(false)
+  sourceFile               String?
+  createdAt                DateTime     @default(now())
+
+  options Option[]
+}
+
+model Option {
+  id          Int     @id @default(autoincrement())
+  label       String  // "A", "B", "C", "D"
+  textUrdu    String? @db.Text
+  textEnglish String? @db.Text
+  isCorrect   Boolean @default(false)
+  questionId  Int
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model Paper {
+  id            Int        @id @default(autoincrement())
+  title         String
+  subject       String
+  className     String
+  board         Board?
+  difficulty    Difficulty @default(MEDIUM)
+  totalMarks    Int
+  duration      Int        @default(120) // minutes
+  paperType     PaperType
+  languageMode  Lang       @default(BOTH)
+  mcqCount      Int        @default(0)
+  shortTotal    Int        @default(0)
+  shortAttempt  Int        @default(0)
+  longTotal     Int        @default(0)
+  longAttempt   Int        @default(0)
+  generatedText String?    @db.LongText
+  questionsData Json       // [{id, marks, type}]
+  userId        Int
+  createdAt     DateTime   @default(now())
+
+  user              User               @relation(fields: [userId], references: [id])
+  onlineTestResults OnlineTestResult[]
+}
+
+model OnlineTestResult {
+  id          Int       @id @default(autoincrement())
+  paperId     Int
+  userId      Int
+  answers     Json      // [{questionId, selectedOption}]
+  score       Int       @default(0)
+  totalMarks  Int
+  timeTaken   Int       @default(0) // seconds
+  completedAt DateTime  @default(now())
+
+  paper Paper @relation(fields: [paperId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+}
+
+// Preserved Models for existing upload routing
+model UploadedFile {
+  id           Int      @id @default(autoincrement())
+  originalName String
+  filename     String
+  filePath     String
+  fileUrl      String
+  size         Int
+  subject      String
+  className    String
+  board        String
+  chapter      Int
+  chapterName  String?
+  isExercise   Boolean  @default(false)
+  uploadedBy   Int?
+  processed    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model BookSource {
+  id           Int      @id @default(autoincrement())
+  title        String
+  subject      String
+  className    String
+  board        Board?
+  chapter      Int
+  chapterName  String?
+  filename     String
+  filePath     String
+  fileSize     Int
+  createdAt    DateTime @default(now())
+}

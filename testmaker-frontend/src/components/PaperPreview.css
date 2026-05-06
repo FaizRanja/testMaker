@@ -1,0 +1,66 @@
+.paper-container {
+  max-width: 210mm;
+  margin: 0 auto;
+  background: white;
+  padding: 20mm;
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+  min-height: 297mm;
+  color: black;
+}
+
+.paper-urdu {
+  direction: rtl;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  font-size: 16px;
+  line-height: 2.2;
+  text-align: right;
+}
+
+.paper-english {
+  direction: ltr;
+  font-family: 'Times New Roman', serif;
+  font-size: 12pt;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* Specific styling for the pre tag to handle text correctly */
+pre.paper-content {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+@media print {
+  .no-print { 
+    display: none !important; 
+  }
+  
+  body { 
+    margin: 0; 
+    background: white;
+  }
+  
+  .paper-container {
+    box-shadow: none;
+    margin: 0;
+    padding: 15mm;
+    width: 210mm;
+    min-height: 297mm;
+  }
+  
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  /* Ensure background and text colors are preserved */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

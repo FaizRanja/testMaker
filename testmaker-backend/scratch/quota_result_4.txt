@@ -1,0 +1,3 @@
+◇ injected env (4) from .env // tip: ⌘ suppress logs { quiet: true }
+Error Code: 403
+Error Message: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemma-3-27b-it:generateContent: [403 Forbidden] Your project has been denied access. Please contact support.
